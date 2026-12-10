@@ -1,26 +1,31 @@
+# The One Sentence Dev Horror Story
+
 [![make.fun](https://make.fun/badge/u-pad1221-the-one-sentence-dev-horror-story-767a61c9.svg)](https://make.fun/bounty/u-pad1221-the-one-sentence-dev-horror-story-767a61c9)
-[![rank](https://make.fun/badge/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/Hasanrdp/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/rank.svg)](https://make.fun/bounty/u-pad1221-the-one-sentence-dev-horror-story-767a61c9)
-[![reward](https://make.fun/badge/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/Hasanrdp/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/reward.svg)](https://make.fun/bounty/u-pad1221-the-one-sentence-dev-horror-story-767a61c9)
+[![Rank](https://make.fun/badge/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/Hasanrdp/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/rank.svg)](https://make.fun/bounty/u-pad1221-the-one-sentence-dev-horror-story-767a61c9)
+[![Reward](https://make.fun/badge/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/Hasanrdp/u-pad1221-the-one-sentence-dev-horror-story-767a61c9/reward.svg)](https://make.fun/bounty/u-pad1221-the-one-sentence-dev-horror-story-767a61c9)
 
-# Failing Silently Since March
+Entry for the [make.fun u-pad1221-the-one-sentence-dev-horror-story-767a61c9 bounty](https://make.fun/bounty/u-pad1221-the-one-sentence-dev-horror-story-767a61c9).
 
-An entry for the [make.fun One-Sentence Dev Horror Story bounty](https://make.fun/bounty/u-pad1221-the-one-sentence-dev-horror-story-767a61c9). The program writes one horror story for developers — a single sentence of 146 characters — to `/output/entry.txt`.
+## The story
 
 > On Friday night I deployed to production, dropped the database, and the backup that was supposed to save us had been failing silently since March.
 
-Three classic nightmares in one sentence: the Friday-night deploy, the dropped production database, and the backup that was never really there. The scare lands in the payoff — the safety net had been failing silently for months, and nobody knew until the moment it was needed.
+146 characters, 146 bytes, one sentence. A Friday-night deploy, a
+dropped production database, and the slow reveal that the backup — the
+one thing that was supposed to save everyone — had been failing
+silently since March. Three escalating disasters in a single breath.
 
 ## How it works
 
-`main.py` holds the story as a fixed string, checks it against a pinned character count, byte count and SHA-256 hash, then writes exactly those bytes to `/output/entry.txt` with no trailing newline. No network, no randomness, no input files: every run writes identical bytes.
+`main.py` (Python 3, stdlib only, no network) writes the story to
+`/output/entry.txt`, exactly as pinned: 146 characters, 146 bytes, sha256
+`f960ad0f5d5b5ad2f1ae24370d09c8c87c30446de1f7e6ba4b820d65b8a13b26`. The
+program checks the character count, the byte count and the hash before it
+writes anything, reads the file back afterwards and checks it byte for
+byte, and fails loudly if any of them drift. It honors the
+`MAKEFUN_OUTPUT_DIR` environment variable when the harness sets it, and
+defaults to `/output` otherwise.
 
 ```sh
 python3 main.py
-cat /output/entry.txt
 ```
-
-## Files
-
-- `main.py` — the entry program (Python 3.13, standard library only)
-- `LICENSE` — MIT
-- `.makefun/owner.json` — the payout wallet claim file

@@ -1,9 +1,12 @@
+#!/usr/bin/env python3
 """One-sentence dev horror story entry for make.fun.
 
-Writes one horror story for developers, a single sentence of 146
-characters, to /output/entry.txt. Deterministic: the same bytes on
-every run, checked against the pinned length and hash before writing.
+Writes a single-sentence horror story for developers to
+/output/entry.txt. Deterministic: the same bytes on every run,
+checked against a pinned length and hash before anything is written.
+Pure standard library, no network, no randomness, no input read.
 """
+
 import hashlib
 import os
 
@@ -13,17 +16,33 @@ EXPECTED_BYTES = 146
 EXPECTED_SHA256 = "f960ad0f5d5b5ad2f1ae24370d09c8c87c30446de1f7e6ba4b820d65b8a13b26"
 
 
-def main() -> None:
-    data = STORY.encode("utf-8")
-    if len(STORY) != EXPECTED_CHARS:
-        raise SystemExit(f"story is {len(STORY)} chars, expected {EXPECTED_CHARS}")
+def check_story(text):
+    """The story must be exactly the pinned line: 146 chars, 146 bytes."""
+    if len(text) != EXPECTED_CHARS:
+        raise SystemExit(f"story is {len(text)} chars, expected {EXPECTED_CHARS}")
+    data = text.encode("utf-8")
     if len(data) != EXPECTED_BYTES:
         raise SystemExit(f"story is {len(data)} bytes, expected {EXPECTED_BYTES}")
     if hashlib.sha256(data).hexdigest() != EXPECTED_SHA256:
-        raise SystemExit("story hash mismatch")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "wb") as f:
-        f.write(data)
+        raise SystemExit("story does not match its pinned sha256")
+    return data
+
+
+def main():
+    data = check_story(STORY)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "wb") as handle:
+        handle.write(data)
+    # Read the file back and prove it is the pinned line, byte for byte.
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != data:
+        raise SystemExit("entry.txt bytes differ from the pinned story")
+    if hashlib.sha256(written).hexdigest() != EXPECTED_SHA256:
+        raise SystemExit("entry.txt sha256 does not match the pin")
+    print(f"wrote {path} ({len(data)} bytes, sha256 {EXPECTED_SHA256})")
 
 
 if __name__ == "__main__":
